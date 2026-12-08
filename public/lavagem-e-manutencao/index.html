@@ -8,8 +8,14 @@
   do n8n. Se os campos mudarem aqui, atualize o node "Normaliza Formulario" lá
   e a seção "O que coletamos" da política de privacidade.
 
-  Preço não aparece nesta página de propósito: a Ágata apresenta o total na
-  conversa, seguindo o roteiro. Só publique serviço que estiver nesse roteiro.
+  A página mostra só o preço mínimo ("a partir de"), no formato do roteiro da
+  Ágata: parcelado primeiro, à vista depois. O valor fechado continua saindo na
+  conversa, calculado pela ferramenta calcular_orcamento do n8n. Se o mínimo
+  (R$ 380) ou a taxa do cartão (÷ 0,929) mudarem lá, atualize a linha .preco e a
+  resposta "Quanto custa?".
+
+  As fotos são só de antes e depois de serviço real (antes.jpg / depois.jpg,
+  600x800, ~100 KB cada). Galeria de projetos saiu para a página carregar leve.
 -->
 <html lang="pt-BR">
   <head>
@@ -28,14 +34,25 @@
     <meta property="og:title" content="Lavagem e manutenção de placas solares | Sousa Costa Energia" />
     <meta property="og:description" content="Suas placas limpas, revisadas e rendendo o que deveriam. Atendemos Natal e região." />
     <meta property="og:url" content="https://www.sousacosta.com.br/lavagem-e-manutencao/" />
-    <meta property="og:image" content="https://www.sousacosta.com.br/projetos/pousada-jorge.jpg" />
+    <meta property="og:image" content="https://www.sousacosta.com.br/lavagem-e-manutencao/depois.jpg" />
     <link rel="icon" type="image/png" href="/logo-sousa-costa.png" />
+    <link rel="preload" as="image" href="/lavagem-e-manutencao/antes.jpg" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Fonte sem bloquear a página: display=optional não troca a fonte depois de desenhada,
+         então o formulário não pula quando ela chega (era a causa do CLS de 0,15). -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=optional"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=optional"
+      />
+    </noscript>
 
     <script>
       // Medição só no domínio real: prévias não devem sujar os relatórios.
@@ -138,6 +155,22 @@
         .hero h1 { font-size: 1.625rem; }
         .hero .sub, .pontos { display: none; }
       }
+      /* Preço mínimo, no formato do roteiro: parcelado primeiro, à vista depois. */
+      .preco { margin-top: 14px; font-size: 0.9375rem; color: var(--royal-100); }
+      .preco strong { color: #fff; }
+      /* Antes e depois: a mesma placa, do mesmo serviço. É o que o anúncio promete. */
+      .antes-depois { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0 0; }
+      @media (min-width: 960px) { .antes-depois { margin-top: 28px; gap: 12px; } }
+      .antes-depois figure { position: relative; margin: 0; border-radius: 12px; overflow: hidden; background: var(--royal-800); }
+      .antes-depois img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; object-position: center 80%; }
+      @media (max-width: 959px) { .antes-depois img { aspect-ratio: 1 / 1; } }
+      .antes-depois figcaption {
+        position: absolute; top: 8px; left: 8px; padding: 3px 10px; border-radius: 999px;
+        font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+        background: rgba(23, 23, 48, 0.8); color: #fff;
+      }
+      .antes-depois figure + figure figcaption { background: var(--brand-500); color: var(--royal-950); }
+      .antes-depois-legenda { grid-column: 1 / -1; font-size: 0.8125rem; color: var(--royal-100); }
       .check { flex: none; width: 22px; height: 22px; margin-top: 2px; color: var(--brand-500); }
 
       /* Formulário */
@@ -218,6 +251,11 @@
       .botao:hover { background: var(--brand-300); }
       .botao:focus-visible { outline: 3px solid var(--royal-600); outline-offset: 2px; }
       .botao[disabled] { opacity: 0.65; cursor: progress; }
+      /* Formulário em 2 passos: primeiro o sistema, depois nome e WhatsApp. */
+      .passo-info { font-size: 0.8125rem; font-weight: 600; color: var(--suave); text-transform: uppercase; letter-spacing: 0.06em; }
+      .etapa { display: grid; gap: 18px; }
+      .voltar { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 0.875rem; color: var(--royal-600); text-decoration: underline; cursor: pointer; justify-self: start; }
+      .resumo { font-size: 0.9375rem; color: var(--suave); background: var(--fundo-suave); border-radius: 10px; padding: 10px 14px; }
       .pronto { text-align: center; padding: 16px 0 4px; }
       .pronto h2 { margin-bottom: 8px; }
       .pronto p { color: var(--suave); margin-bottom: 20px; }
@@ -229,9 +267,6 @@
       section.suave { background: var(--fundo-suave); }
       .bloco h2 { font-size: clamp(1.625rem, 3.5vw, 2.25rem); font-weight: 700; color: var(--royal-950); letter-spacing: -0.01em; }
       .bloco .intro { margin-top: 12px; color: var(--suave); max-width: 40em; font-size: 1.0625rem; }
-      .duas { display: grid; gap: 32px; align-items: center; }
-      @media (min-width: 960px) { .duas { grid-template-columns: 1fr 1fr; gap: 56px; } }
-      .foto { border-radius: 16px; box-shadow: var(--sombra); aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
       .lista { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 14px; }
       .lista li { display: flex; gap: 12px; align-items: flex-start; }
       .lista .check { color: var(--brand-700); }
@@ -255,38 +290,6 @@
       }
       .passos h3 { font-size: 1.0625rem; color: var(--royal-950); margin-bottom: 6px; }
       .passos p { color: var(--suave); font-size: 0.9375rem; }
-      /* Galeria de projetos (mesmas fotos e vídeo da página principal) */
-      .galeria { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(2, 1fr); }
-      @media (min-width: 960px) { .galeria { grid-template-columns: repeat(5, 1fr); gap: 14px; } }
-      .galeria button { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; cursor: zoom-in; background: var(--royal-100); }
-      .galeria img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.3s; }
-      .galeria button:hover img { transform: scale(1.04); }
-      .galeria button:focus-visible { outline: 3px solid var(--royal-600); outline-offset: 2px; }
-      .galeria .legenda {
-        position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 8px;
-        background: linear-gradient(transparent, rgba(23, 23, 48, 0.85));
-        color: #fff; font-size: 0.8125rem; font-weight: 600; line-height: 1.3; text-align: left;
-      }
-      .galeria .legenda small { display: block; font-weight: 400; color: var(--royal-100); }
-      .galeria .play {
-        position: absolute; top: 50%; left: 50%; width: 52px; height: 52px; margin: -40px 0 0 -26px;
-        display: grid; place-items: center; border-radius: 999px; background: rgba(255, 255, 255, 0.92); color: var(--royal-600);
-      }
-      .galeria .play svg { width: 22px; height: 22px; margin-left: 3px; }
-      .depois-galeria { margin-top: 28px; text-align: center; }
-      .depois-galeria .botao { width: auto; }
-      dialog.lightbox { border: 0; padding: 0; background: transparent; max-width: min(960px, 92vw); width: 100%; }
-      dialog.lightbox::backdrop { background: rgba(23, 23, 48, 0.9); }
-      .lightbox img { max-height: 78vh; width: auto; margin: 0 auto; border-radius: 12px; }
-      .lightbox .video { aspect-ratio: 16 / 9; width: 100%; border-radius: 12px; overflow: hidden; background: #000; }
-      .lightbox iframe { width: 100%; height: 100%; border: 0; }
-      .lightbox p { margin-top: 10px; text-align: center; color: #fff; font-weight: 600; }
-      .lightbox p small { display: block; font-weight: 400; color: var(--royal-100); }
-      .lightbox .fechar {
-        position: fixed; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; border-radius: 999px;
-        background: rgba(255, 255, 255, 0.15); color: #fff; font-size: 1.75rem; line-height: 1; cursor: pointer;
-      }
-
       details { border-bottom: 1px solid var(--linha); padding: 16px 0; }
       details:first-of-type { margin-top: 20px; border-top: 1px solid var(--linha); }
       summary { cursor: pointer; font-weight: 600; color: var(--royal-950); }
@@ -351,6 +354,18 @@
                 Sistema com defeito? A gente também atende
               </li>
             </ul>
+            <p class="preco" id="preco">A partir de <strong>6x de R$ 69</strong> no cartão ou <strong>R$ 380</strong> à vista (Pix ou dinheiro).</p>
+            <div class="antes-depois">
+              <figure>
+                <img src="/lavagem-e-manutencao/antes.jpg" alt="Placas solares com sujeira e fezes de pássaro, antes da lavagem" width="600" height="800" fetchpriority="high" decoding="async" />
+                <figcaption>Antes</figcaption>
+              </figure>
+              <figure>
+                <img src="/lavagem-e-manutencao/depois.jpg" alt="As mesmas placas solares limpas, depois da lavagem" width="600" height="800" decoding="async" />
+                <figcaption>Depois</figcaption>
+              </figure>
+              <p class="antes-depois-legenda">Mesmo telhado, serviço feito pela nossa equipe.</p>
+            </div>
           </div>
 
           <div class="cartao" id="formulario">
@@ -358,10 +373,12 @@
               <h2>Receba seu orçamento no WhatsApp</h2>
               <p class="apoio">Leva menos de um minuto.</p>
               <form id="form" novalidate>
+                <div class="etapa" id="etapa-1">
+                <p class="passo-info">Passo 1 de 2</p>
                 <fieldset id="f-servico">
                   <legend>O que você precisa?</legend>
                   <div class="opcoes">
-                    <label class="opcao"><input type="radio" name="servico" value="lavagem" /><span>Lavagem com manutenção preventiva</span></label>
+                    <label class="opcao"><input type="radio" name="servico" value="lavagem" checked /><span>Lavagem com manutenção preventiva</span></label>
                     <label class="opcao"><input type="radio" name="servico" value="problema" /><span>Meu sistema está com problema</span></label>
                   </div>
                   <p class="erro" role="alert"></p>
@@ -370,7 +387,7 @@
                 <fieldset id="f-tipo">
                   <legend>O sistema fica em:</legend>
                   <div class="opcoes duas-col">
-                    <label class="opcao"><input type="radio" name="tipo" value="casa" /><span>Casa</span></label>
+                    <label class="opcao"><input type="radio" name="tipo" value="casa" checked /><span>Casa</span></label>
                     <label class="opcao"><input type="radio" name="tipo" value="comercio" /><span>Comércio</span></label>
                     <label class="opcao"><input type="radio" name="tipo" value="industria" /><span>Indústria</span></label>
                     <label class="opcao"><input type="radio" name="tipo" value="usina" /><span>Usina solo</span></label>
@@ -402,6 +419,12 @@
                   <p class="erro" role="alert"></p>
                 </fieldset>
 
+                <button class="botao" id="avancar" type="button">Continuar</button>
+                </div>
+
+                <div class="etapa" id="etapa-2" hidden>
+                <p class="passo-info">Passo 2 de 2</p>
+                <p class="resumo" id="resumo"></p>
                 <div id="f-nome">
                   <label class="campo" for="nome">Seu nome</label>
                   <input id="nome" name="nome" type="text" autocomplete="name" maxlength="80" />
@@ -420,8 +443,10 @@
                   <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
                 </div>
 
-                <button class="botao" id="enviar" type="submit">Continuar no WhatsApp</button>
+                <button class="botao" id="enviar" type="submit">Receber orçamento no WhatsApp</button>
                 <p class="lgpd">Ao continuar, você autoriza a Sousa Costa Energia a falar com você pelo WhatsApp sobre este pedido. Veja a <a href="/politica-de-privacidade/" target="_blank" rel="noopener">política de privacidade</a>.</p>
+                <button class="voltar" id="voltar" type="button">Voltar e corrigir</button>
+                </div>
               </form>
             </div>
 
@@ -434,34 +459,8 @@
         </div>
       </section>
 
-      <section class="bloco" id="projetos">
-        <div class="container">
-          <h2>Projetos da Sousa Costa Energia</h2>
-          <p class="intro">Usinas e sistemas que a nossa equipe projetou e instalou no Rio Grande do Norte e em outros estados.</p>
-          <ul class="galeria">
-            <li><button type="button" data-youtube="7ujfIcEuUYQ" data-titulo="Sousa Costa Energia" data-legenda="Projeto de energia solar em operação · RN"><img src="https://img.youtube.com/vi/7ujfIcEuUYQ/hqdefault.jpg" alt="Vídeo: projeto de energia solar da Sousa Costa Energia em operação" width="400" height="300" loading="lazy" decoding="async" /><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg></span><span class="legenda">Vídeo<small>Projeto em operação · RN</small></span></button></li>
-            <li><button type="button" data-img="/projetos/complexo-ipiranga.jpg" data-titulo="Complexo Ipiranga" data-legenda="UFV 1 a 5 · Guaíba · RS"><img src="/projetos/complexo-ipiranga.jpg" alt="Complexo Ipiranga, UFV 1 a 5 · Guaíba · RS" width="400" height="300" loading="lazy" decoding="async" /><span class="legenda">Complexo Ipiranga<small>UFV 1 a 5 · Guaíba · RS</small></span></button></li>
-            <li><button type="button" data-img="/projetos/ufv-adpaz.jpg" data-titulo="UFV ADPaz" data-legenda="110 kWp · Natal · RN"><img src="/projetos/ufv-adpaz.jpg" alt="UFV ADPaz, 110 kWp · Natal · RN" width="400" height="300" loading="lazy" decoding="async" /><span class="legenda">UFV ADPaz<small>110 kWp · Natal · RN</small></span></button></li>
-            <li><button type="button" data-img="/projetos/ufv-canada-1.jpg" data-titulo="UFV Cánada I" data-legenda="140 kWp · S. José do Mipibu · RN"><img src="/projetos/ufv-canada-1.jpg" alt="UFV Cánada I, 140 kWp · S. José do Mipibu · RN" width="400" height="300" loading="lazy" decoding="async" /><span class="legenda">UFV Cánada I<small>140 kWp · S. José do Mipibu · RN</small></span></button></li>
-            <li><button type="button" data-img="/projetos/ufv-taipu-3.jpg" data-titulo="UFV Taipu III" data-legenda="109,4 kWp · Taipu · RN"><img src="/projetos/ufv-taipu-3.jpg" alt="UFV Taipu III, 109,4 kWp · Taipu · RN" width="400" height="300" loading="lazy" decoding="async" /><span class="legenda">UFV Taipu III<small>109,4 kWp · Taipu · RN</small></span></button></li>
-            <li><button type="button" data-img="/projetos/ufv-jr01.jpg" data-titulo="UFV JR 01" data-legenda="105 kWp · Nisía Floresta · RN"><img src="/projetos/ufv-jr01.jpg" alt="UFV JR 01, 105 kWp · Nisía Floresta · RN" width="400" height="300" loading="lazy" decoding="async" /><span class="legenda">UFV JR 01<small>105 kWp · Nisía Floresta · RN</small></span></button></li>
-            <li><button type="button" data-img="/projetos/rio-verde.jpg" data-titulo="Ampliação UFV Rio Verde" data-legenda="37,5 kWp · Brejinho · RN"><img src="/projetos/rio-verde.jpg" alt="Ampliação UFV Rio Verde, 37,5 kWp · Brejinho · RN" width="400" height="300" loading="lazy" decoding="async" /><span class="legenda">Ampliação UFV Rio Verde<small>37,5 kWp · Brejinho · RN</small></span></button></li>
-            <li><button type="button" data-img="/projetos/ufv-canada-2.jpg" data-titulo="UFV Cánada II" data-legenda="140 kWp · em obras · RN"><img src="/projetos/ufv-canada-2.jpg" alt="UFV Cánada II, 140 kWp · em obras · RN" width="400" height="300" loading="lazy" decoding="async" /><span class="legenda">UFV Cánada II<small>140 kWp · em obras · RN</small></span></button></li>
-            <li><button type="button" data-img="/projetos/universo-epi.jpg" data-titulo="Fábrica Universo EPI" data-legenda="12 kWp · Natal · RN"><img src="/projetos/universo-epi.jpg" alt="Fábrica Universo EPI, 12 kWp · Natal · RN" width="400" height="300" loading="lazy" decoding="async" /><span class="legenda">Fábrica Universo EPI<small>12 kWp · Natal · RN</small></span></button></li>
-            <li><button type="button" data-img="/projetos/pousada-jorge.jpg" data-titulo="Pousada do Jorge" data-legenda="9,1 kWp · Riachuelo · RN"><img src="/projetos/pousada-jorge.jpg" alt="Pousada do Jorge, 9,1 kWp · Riachuelo · RN" width="400" height="300" loading="lazy" decoding="async" /><span class="legenda">Pousada do Jorge<small>9,1 kWp · Riachuelo · RN</small></span></button></li>
-          </ul>
-          <div class="depois-galeria"><a class="botao" href="#formulario">Pedir meu orçamento</a></div>
-        </div>
-      </section>
-
-      <dialog class="lightbox" id="lightbox" aria-label="Foto ampliada">
-        <button class="fechar" type="button" aria-label="Fechar">&times;</button>
-        <div id="lightbox-midia"></div>
-        <p id="lightbox-texto"></p>
-      </dialog>
-
       <section class="bloco suave">
-        <div class="container duas">
+        <div class="container">
           <div>
             <h2>O que está incluído no serviço</h2>
             <p class="intro">Lavagem e preventiva são um serviço só, feito na mesma visita.</p>
@@ -488,7 +487,6 @@
               </li>
             </ul>
           </div>
-          <img class="foto" src="/projetos/pousada-jorge.jpg" alt="Sistema solar instalado pela Sousa Costa Energia em uma pousada no Rio Grande do Norte" width="1280" height="960" loading="lazy" />
         </div>
       </section>
 
@@ -496,7 +494,7 @@
         <div class="container">
           <h2>Como funciona</h2>
           <ol class="passos">
-            <li><h3>Você preenche</h3><p>Conta o que precisa, a cidade e quantas placas tem o sistema.</p></li>
+            <li><h3>Você preenche</h3><p>A cidade e quantas placas tem o sistema. Leva menos de um minuto.</p></li>
             <li><h3>A gente conversa no WhatsApp</h3><p>Você recebe o valor total da lavagem com preventiva. Em caso de defeito, a gente combina a avaliação.</p></li>
             <li><h3>A equipe vai até você</h3><p>Você escolhe o melhor dia e turno, e a equipe confirma o agendamento.</p></li>
           </ol>
@@ -508,7 +506,7 @@
           <h2>Perguntas frequentes</h2>
           <details>
             <summary>Quanto custa?</summary>
-            <p>O valor depende do número de placas e da cidade. Você recebe o total no WhatsApp, com pagamento em até 5x sem juros no cartão ou 5% de desconto à vista no Pix ou em dinheiro.</p>
+            <p>Depende do número de placas e da distância até a sua cidade, a partir de 6x de R$ 69 no cartão ou R$ 380 à vista (Pix ou dinheiro). Você recebe o valor certinho no WhatsApp, logo depois de preencher.</p>
           </details>
           <details>
             <summary>Posso contratar só a lavagem?</summary>
@@ -594,10 +592,14 @@
         // Um nome de evento por etapa: aparecem direto em Relatórios > Eventos, sem dimensão
         // personalizada. Cada evento sai uma vez por visita.
         var enviados = {};
+        // Começo do formulário e passo 2 também vão ao Meta, para ver no Gerenciador onde a
+        // pessoa desiste: antes de começar, no passo 1 ou já com nome e WhatsApp na tela.
+        var EVENTOS_META = { form_start: 'FormularioInicio', form_passo2: 'FormularioPasso2' };
         function evento(nome) {
           if (!window.SC_PRODUCAO || enviados[nome]) return;
           enviados[nome] = true;
           if (typeof window.gtag === 'function') gtag('event', nome);
+          if (EVENTOS_META[nome] && typeof window.fbq === 'function') fbq('trackCustom', EVENTOS_META[nome]);
         }
         var ETAPAS = { servico: 'form_servico', tipo: 'form_tipo', cidade: 'form_cidade', placas: 'form_placas', nao_sei: 'form_placas', problema: 'form_problema', nome: 'form_nome', telefone: 'form_telefone' };
 
@@ -650,8 +652,8 @@
           return d;
         }
 
-        function validar() {
-          limparErros();
+        // Passo 1: o sistema (serviço, tipo, cidade, placas). Passo 2: nome e WhatsApp.
+        function validarEtapa1() {
           var servico = valor('servico');
           var numero = Number(placas.value);
           if (!servico) marcarErro('f-servico', 'Escolha uma opção.');
@@ -659,13 +661,52 @@
           if (!document.getElementById('cidade').value.trim()) marcarErro('f-cidade', 'Informe a cidade onde ficam as placas.');
           if (!naoSei.checked && !(Number.isInteger(numero) && numero > 0)) marcarErro('f-placas', 'Informe o número de placas ou marque "Não sei".');
           if (servico === 'problema' && !valor('problema')) marcarErro('f-problema', 'Escolha uma opção.');
+        }
+
+        function validarEtapa2() {
           if (!document.getElementById('nome').value.trim()) marcarErro('f-nome', 'Informe seu nome.');
           var d = digitosTelefone();
           if (d.length < 10 || d.length > 11) marcarErro('f-telefone', 'Informe o WhatsApp com DDD.');
-          var primeiro = form.querySelector('.tem-erro input');
-          if (primeiro) primeiro.focus();
-          return !primeiro;
         }
+
+        function conferir(etapas) {
+          limparErros();
+          etapas.forEach(function (f) { f(); });
+          var erro = form.querySelector('.tem-erro');
+          if (!erro) return true;
+          // Erro no passo 1 com o passo 2 aberto: volta para o passo 1 para a pessoa ver.
+          if (etapa2.hidden === false && etapa1.contains(erro)) mostrarEtapa(1);
+          var campo = erro.querySelector('input');
+          if (campo) campo.focus();
+          var campos = Array.prototype.map.call(form.querySelectorAll('.tem-erro'), function (b) {
+            return b.id.replace('f-', '');
+          }).join(',');
+          // Sai a cada tentativa barrada, não só na primeira: muitas seguidas indicam campo confuso.
+          // "campos" diz quais falharam (ex.: "placas,telefone").
+          if (window.SC_PRODUCAO && typeof window.gtag === 'function') gtag('event', 'form_erro', { campos: campos });
+          return false;
+        }
+
+        var etapa1 = document.getElementById('etapa-1');
+        var etapa2 = document.getElementById('etapa-2');
+        function mostrarEtapa(n) {
+          etapa1.hidden = n !== 1;
+          etapa2.hidden = n !== 2;
+          if (n === 2) {
+            var qtd = naoSei.checked ? 'placas a confirmar' : Number(placas.value) + ' placas';
+            var cidade = document.getElementById('cidade').value.trim();
+            document.getElementById('resumo').textContent = valor('servico') === 'problema'
+              ? 'Problema no sistema em ' + cidade + '.'
+              : 'Lavagem com preventiva, ' + qtd + ' em ' + cidade + '.';
+            document.getElementById('nome').focus();
+            evento('form_passo2');
+          }
+        }
+
+        document.getElementById('avancar').addEventListener('click', function () {
+          if (conferir([validarEtapa1])) mostrarEtapa(2);
+        });
+        document.getElementById('voltar').addEventListener('click', function () { mostrarEtapa(1); });
 
         function montarMensagem() {
           var cidade = document.getElementById('cidade').value.trim();
@@ -732,6 +773,8 @@
           document.querySelector('.hero h1').innerHTML = 'Sistema solar parado ou gerando menos? <em>A gente avalia</em>';
           document.querySelector('.hero .sub').textContent = 'Atendemos manutenção corretiva em casas e comércios de Natal e região. Conte o que está acontecendo e a gente combina a avaliação.';
           document.querySelector('#area-form h2').textContent = 'Conte o que está acontecendo';
+          // Corretiva não tem preço de tabela: o valor depende do diagnóstico.
+          document.getElementById('preco').hidden = true;
           form.querySelector('input[name="servico"][value="problema"]').checked = true;
           blocoProblema.hidden = false;
         })();
@@ -759,15 +802,12 @@
 
         form.addEventListener('submit', function (e) {
           e.preventDefault();
-          if (!validar()) {
-            // Sai a cada tentativa barrada, não só na primeira: muitas seguidas indicam campo confuso.
-            // "campos" diz quais falharam (ex.: "placas,telefone").
-            var campos = Array.prototype.map.call(form.querySelectorAll('.tem-erro'), function (b) {
-              return b.id.replace('f-', '');
-            }).join(',');
-            if (window.SC_PRODUCAO && typeof window.gtag === 'function') gtag('event', 'form_erro', { campos: campos });
+          // Enter num campo do passo 1 só avança.
+          if (!etapa1.hidden) {
+            if (conferir([validarEtapa1])) mostrarEtapa(2);
             return;
           }
+          if (!conferir([validarEtapa1, validarEtapa2])) return;
           var botao = document.getElementById('enviar');
           botao.disabled = true;
           botao.textContent = 'Enviando...';
@@ -790,45 +830,6 @@
         document.querySelectorAll('a[data-whatsapp]').forEach(function (a) {
           if (a.id !== 'abrir-whatsapp') a.href = linkWhatsApp(MSG_GERAL);
           a.addEventListener('click', function () { registrarConversao('whatsapp'); });
-        });
-
-        // Galeria: amplia a foto ou toca o vídeo num <dialog>. Sem suporte a <dialog>,
-        // a foto abre direto e o vídeo vai para o YouTube.
-        var lightbox = document.getElementById('lightbox');
-        var midia = document.getElementById('lightbox-midia');
-        function fecharLightbox() { lightbox.close(); }
-        lightbox.addEventListener('close', function () { midia.innerHTML = ''; });
-        lightbox.addEventListener('click', function (e) { if (e.target === lightbox) fecharLightbox(); });
-        lightbox.querySelector('.fechar').addEventListener('click', fecharLightbox);
-        document.querySelectorAll('.galeria button').forEach(function (b) {
-          b.addEventListener('click', function () {
-            var d = b.dataset;
-            if (typeof lightbox.showModal !== 'function') {
-              location.href = d.youtube ? 'https://youtu.be/' + d.youtube : d.img;
-              return;
-            }
-            midia.innerHTML = '';
-            if (d.youtube) {
-              var caixa = document.createElement('div');
-              caixa.className = 'video';
-              var quadro = document.createElement('iframe');
-              quadro.src = 'https://www.youtube-nocookie.com/embed/' + d.youtube + '?autoplay=1&rel=0&modestbranding=1';
-              quadro.title = d.titulo + ' — ' + d.legenda;
-              quadro.allow = 'autoplay; encrypted-media; picture-in-picture';
-              quadro.allowFullscreen = true;
-              caixa.appendChild(quadro);
-              midia.appendChild(caixa);
-            } else {
-              var img = document.createElement('img');
-              img.src = d.img;
-              img.alt = d.titulo + ', ' + d.legenda;
-              midia.appendChild(img);
-            }
-            document.getElementById('lightbox-texto').innerHTML = '';
-            document.getElementById('lightbox-texto').append(d.titulo, Object.assign(document.createElement('small'), { textContent: d.legenda }));
-            lightbox.showModal();
-            evento('galeria_abrir');
-          });
         });
 
         // O botão flutuante não compete com o formulário enquanto ele está na tela.
